@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:WorkSync.App.ViewModels"
+    xmlns:models="clr-namespace:WorkSync.App.Models"
+    x:Class="WorkSync.App.MainPage"
+    x:DataType="vm:MainViewModel"
+    Title="Work Orders">
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Placeholder="New work order title"
+                Text="{Binding NewTitle}" />
+            <Button Grid.Column="1"
+                Text="Add"
+                Command="{Binding AddCommand}" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding WorkOrders}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:WorkOrder">
+                    <VerticalStackLayout Padding="0,8">
+                        <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
+                        <Label Text="{Binding Status}" FontSize="13" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

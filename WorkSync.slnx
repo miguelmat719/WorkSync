@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorkSync.Api/WorkSync.Api.csproj" />
+    <Project Path="src/WorkSync.App/WorkSync.App.csproj" />
+    <Project Path="src/WorkSync.Contracts/WorkSync.Contracts.csproj" />
+  </Folder>
+</Solution>

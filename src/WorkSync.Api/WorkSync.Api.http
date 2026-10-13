@@ -1,0 +1,12 @@
+@host = http://localhost:5050
+
+GET {{host}}/changes
+
+###
+
+POST {{host}}/pushChanges
+Content-Type: application/json
+
+[
+  { "id": "test-1", "title": "Replace air filter", "status": "Open" }
+]
