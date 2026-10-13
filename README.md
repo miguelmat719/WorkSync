@@ -4,7 +4,6 @@ WorkSync is an offline-capable work order app for field service teams. Technicia
 Team
 Miguel Valle: API, database, Dev Tunnel
 Dylan Lopez: README, MAUI project
-[Partner name]: MAUI app on Mac Catalyst
 
 Tech Stack
 Mobile: .NET MAUI, MVVM with CommunityToolkit.Mvvm, SQLite (sqlite-net-pcl)
@@ -22,12 +21,12 @@ Domain Entity: WorkOrder
 | IsDeleted | Tombstone flag for syncing deletes |
 
 Week 1 Progress: Planning and Setup
-[x] Chose WorkOrder as the domain entity
-[x] Created the solution with Contracts, Api, and App projects
-[x] Set up local SQLite in the MAUI app; work orders persist across restarts
-[x] Set up the API with EF Core and SQLite
-[x] Stubbed POST /pushChanges and GET /changes?since=timestamp
-[x] Hosted the API through a persistent Dev Tunnel
+Chose WorkOrder as the domain entity |
+Created the solution with Contracts, Api, and App projects |
+Set up local SQLite in the MAUI app; work orders persist across restarts |
+Set up the API with EF Core and SQLite |
+Stubbed POST /pushChanges and GET /changes?since=timestamp |
+Hosted the API through a persistent Dev Tunnel |
 
 Running the Project
 API: cd src/WorkSync.Api then dotnet run --urls http://localhost:5050
