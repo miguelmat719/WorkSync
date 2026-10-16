@@ -2,8 +2,9 @@ WorkSync
 WorkSync is an offline-capable work order app for field service teams. Technicians create and update work orders without a connection. The app stores changes locally in SQLite and syncs them with a central server when a connection returns.
 
 Team
-Miguel Valle: API, database, Dev Tunnel
-Dylan Lopez: README, MAUI project
+Miguel Valle: API, database, Dev Tunnel |
+Dylan Lopez: README, MAUI project |
+Matthew Smith: Helped with README
 
 Tech Stack
 Mobile: .NET MAUI, MVVM with CommunityToolkit.Mvvm, SQLite (sqlite-net-pcl)
