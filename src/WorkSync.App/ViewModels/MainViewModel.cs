@@ -11,13 +11,49 @@ public partial class MainViewModel : ObservableObject
     private readonly WorkOrderDatabase _database;
 
     public ObservableCollection<WorkOrder> WorkOrders { get; } = new();
+    public List<string> Statuses { get; } = ["Open", "In Progress", "Completed"];
 
     [ObservableProperty]
-    public partial string? NewTitle { get; set; }
+    public partial WorkOrder? SelectedOrder { get; set; }
+
+    [ObservableProperty]
+    public partial string? EditTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string? EditDescription { get; set; }
+
+    [ObservableProperty]
+    public partial string? EditAssignedTo { get; set; }
+
+    [ObservableProperty]
+    public partial string? EditStatus { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    public partial bool IsEditing { get; set; }
+
+    [ObservableProperty]
+    public partial int PendingCount { get; set; }
+
+    public string SaveButtonText => IsEditing ? "Update" : "Add";
 
     public MainViewModel(WorkOrderDatabase database)
     {
         _database = database;
+        EditStatus = "Open";
+    }
+
+    partial void OnSelectedOrderChanged(WorkOrder? value)
+    {
+        if (value is null)
+            return;
+
+        EditTitle = value.Title;
+        EditDescription = value.Description;
+        EditAssignedTo = value.AssignedTo;
+        EditStatus = value.Status;
+        IsEditing = true;
     }
 
     [RelayCommand]
@@ -27,16 +63,63 @@ public partial class MainViewModel : ObservableObject
         WorkOrders.Clear();
         foreach (var item in items)
             WorkOrders.Add(item);
+
+        PendingCount = await _database.GetPendingCountAsync();
     }
 
     [RelayCommand]
-    private async Task AddAsync()
+    private async Task SaveAsync()
     {
-        if (string.IsNullOrWhiteSpace(NewTitle))
+        if (string.IsNullOrWhiteSpace(EditTitle))
             return;
 
-        await _database.SaveAsync(new WorkOrder { Title = NewTitle.Trim() });
-        NewTitle = string.Empty;
+        if (IsEditing && SelectedOrder is not null)
+        {
+            var order = SelectedOrder;
+            order.Title = EditTitle.Trim();
+            order.Description = EditDescription?.Trim() ?? string.Empty;
+            order.AssignedTo = EditAssignedTo?.Trim() ?? string.Empty;
+            order.Status = EditStatus ?? "Open";
+            await _database.UpdateAsync(order);
+        }
+        else
+        {
+            await _database.CreateAsync(new WorkOrder
+            {
+                Title = EditTitle.Trim(),
+                Description = EditDescription?.Trim() ?? string.Empty,
+                AssignedTo = EditAssignedTo?.Trim() ?? string.Empty,
+                Status = EditStatus ?? "Open"
+            });
+        }
+
+        ClearForm();
         await LoadAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private async Task DeleteAsync()
+    {
+        if (SelectedOrder is null)
+            return;
+
+        await _database.DeleteAsync(SelectedOrder);
+        ClearForm();
+        await LoadAsync();
+    }
+
+    private bool CanDelete() => IsEditing;
+
+    [RelayCommand]
+    private void Clear() => ClearForm();
+
+    private void ClearForm()
+    {
+        SelectedOrder = null;
+        EditTitle = string.Empty;
+        EditDescription = string.Empty;
+        EditAssignedTo = string.Empty;
+        EditStatus = "Open";
+        IsEditing = false;
     }
 }

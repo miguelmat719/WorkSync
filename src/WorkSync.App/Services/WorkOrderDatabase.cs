@@ -30,7 +30,20 @@ public class WorkOrderDatabase
             .ToListAsync();
     }
 
-    public async Task SaveAsync(WorkOrder order)
+    public Task CreateAsync(WorkOrder order) => SaveAsync(order);
+
+    public Task UpdateAsync(WorkOrder order) => SaveAsync(order);
+
+    public Task DeleteAsync(WorkOrder order)
+    {
+        order.IsDeleted = true;
+        return SaveAsync(order);
+    }
+
+    // Placeholder. Change tracking replaces this with a real count.
+    public Task<int> GetPendingCountAsync() => Task.FromResult(0);
+
+    private async Task SaveAsync(WorkOrder order)
     {
         var db = await GetConnectionAsync();
         order.LastModifiedUtc = DateTime.UtcNow;

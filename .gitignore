@@ -491,3 +491,6 @@ $RECYCLE.BIN/
 *.db3
 *.db-shm
 *.db-wal
+
+# Submission zips
+*.zip
