@@ -33,3 +33,15 @@ Running the Project
 API: cd src/WorkSync.Api then dotnet run --urls http://localhost:5050
 Tunnel: devtunnel host worksync-miguel
 App: run WorkSync.App on Android, Windows, or Mac Catalyst
+
+Week 2 Progress: Local CRUD + changed tracking
+
+Team:
+Dylan: helped with implementing crud operations, updating README
+Miguel: worked on implementing crud operations
+Matthew: worked on implementing change tracking mechanism
+
+made update, clear and delete functions and modified files such as WorkOrderDatabase.cs, MainViewModel.cs, and MainPage.xaml
+tested by updating a previous work order we had in the app, made a new work order, and deleted a previous work order.
+Checked the list to make sure work orders that were updated, changed, and ones that were deleted, went away. 
+In addition, exited out of the app, and re-ran the project to make sure that the updates were saved. 
