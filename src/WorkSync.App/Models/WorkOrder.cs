@@ -13,4 +13,5 @@ public class WorkOrder
     public DateTime LastModifiedUtc { get; set; } = DateTime.UtcNow;
     public string ModifiedBy { get; set; } = string.Empty;
     public bool IsDeleted { get; set; }
+    public bool IsNew { get; set; } = true;
 }

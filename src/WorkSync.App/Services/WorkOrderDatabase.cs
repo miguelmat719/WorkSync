@@ -39,10 +39,11 @@ public class WorkOrderDatabase
         order.IsDeleted = true;
         return SaveAsync(order);
     }
-
-    // Placeholder. Change tracking replaces this with a real count.
-    public Task<int> GetPendingCountAsync() => Task.FromResult(0);
-
+    public async Task<int> GetPendingCountAsync()
+    {
+        var db = await GetConnectionAsync();
+        return await db.Table<WorkOrder>().CountAsync(w => w.IsNew);
+    }
     private async Task SaveAsync(WorkOrder order)
     {
         var db = await GetConnectionAsync();
