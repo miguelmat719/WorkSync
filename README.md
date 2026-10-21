@@ -86,5 +86,12 @@ Specified progress made:
 - Checked the list to make sure work orders that were updated, changed, and ones that were deleted, went away. 
 - In addition, exited out of the app, and re-ran the project to make sure that the updates were saved. 
 
+Screenshots:
+Device-ui-beforechange:![UI before](<docs/screenshots/Screenshot 2026-10-21 160758.png>)
+Device-ui-afterchange: ![UI after](<docs/screenshots/Screenshot 2026-10-21 161522.png>)
+Updated-device-tables-beforechange: ![DeviceTable before](<docs/screenshots/Screenshot 2026-10-21 161904.png>)
+Updated-device-tables-afterchange/Device-change-tracking-evidence: ![DeviceTable after](<docs/screenshots/Screenshot 2026-10-21 161909.png>)
+
+
 ##
 ## Week 3 Progress Report - to be decided...
