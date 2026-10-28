@@ -11,9 +11,37 @@ var app = builder.Build();
 
 app.MapGet("/", () => "WorkSync API running");
 
-// Week 1 stub. Week 2 adds operation type and saves to the database.
-app.MapPost("/pushChanges", (List<WorkOrderDto> changes) =>
-    Results.Ok(new { received = changes.Count }));
+app.MapPost("/pushChanges", async (List<WorkOrderDto> changes, AppDbContext db) =>
+{
+    var now = DateTime.UtcNow;
+    var applied = new List<string>();
+    var rejected = new List<string>();
+    foreach (var dto in changes)
+    {
+        var existing = await db.WorkOrders.FindAsync(dto.Id);
+        if (existing is null)
+        {
+            existing = new WorkOrderEntity { Id = dto.Id };
+            db.WorkOrders.Add(existing);
+        }
+        else if (existing.LastModifiedUtc > dto.LastModifiedUtc)
+        {
+            rejected.Add(dto.Id);
+            continue;
+        }
+        existing.Title = dto.Title;
+        existing.Description = dto.Description;
+        existing.Status = dto.Status;
+        existing.AssignedTo = dto.AssignedTo;
+        existing.LastModifiedUtc = dto.LastModifiedUtc;
+        existing.ModifiedBy = dto.ModifiedBy;
+        existing.IsDeleted = dto.IsDeleted;
+        existing.ServerUpdatedUtc = now;
+        applied.Add(dto.Id);
+    }
+    await db.SaveChangesAsync();
+    return Results.Ok(new PushResult(applied, rejected, now));
+});
 
 app.MapGet("/changes", async (DateTime? since, AppDbContext db) =>
 {
