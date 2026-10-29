@@ -107,4 +107,17 @@ Specified progress made:
 - re-opened the app to make sure it saved
 
 Screenshots:
+- Database table before changes pushed
+<img width="1290" height="1032" alt="Screenshot 2026-10-28 201818" src="https://github.com/user-attachments/assets/25fa70c2-029e-44f5-b198-41de59f21b67" />
 
+- Pending changes waiting to sync
+<img width="390" height="895" alt="image" src="https://github.com/user-attachments/assets/1302610c-2c55-4391-8935-358c04b3b821" />
+
+- Pending changes successful push
+<img width="390" height="895" alt="Screenshot 2026-10-28 201918" src="https://github.com/user-attachments/assets/043da69e-2e43-41f2-86b2-887d6f373b37" />
+
+- Database after receiving changes
+<img width="1290" height="1032" alt="image" src="https://github.com/user-attachments/assets/0a979d77-babd-4275-be57-70636cf4bd83" />
+
+- Database after processing an update
+<img width="1290" height="1032" alt="Screenshot 2026-10-28 202032" src="https://github.com/user-attachments/assets/25630773-0285-49d4-9560-f19e719a3ac4" />
