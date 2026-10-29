@@ -26,11 +26,15 @@
                     Text="Clear"
                     Command="{Binding ClearCommand}" />
             </Grid>
+            <Button Text="Sync Now"
+                    Command="{Binding SyncNowCommand}" />
         </VerticalStackLayout>
 
-        <Label Grid.Row="1"
-            Text="{Binding PendingCount, StringFormat='Pending changes: {0}'}"
-            FontAttributes="Bold" />
+        <VerticalStackLayout Grid.Row="1" Spacing="4">
+            <Label Text="{Binding PendingCount, StringFormat='Pending changes: {0}'}"
+                FontAttributes="Bold" />
+            <Label Text="{Binding SyncStatus}" FontSize="13" />
+        </VerticalStackLayout>
 
         <CollectionView Grid.Row="2"
             ItemsSource="{Binding WorkOrders}"

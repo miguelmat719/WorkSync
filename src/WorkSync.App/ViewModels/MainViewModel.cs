@@ -9,6 +9,7 @@ namespace WorkSync.App.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly WorkOrderDatabase _database;
+    private readonly SyncService _sync;
 
     public ObservableCollection<WorkOrder> WorkOrders { get; } = new();
     public List<string> Statuses { get; } = ["Open", "In Progress", "Completed"];
@@ -38,10 +39,22 @@ public partial class MainViewModel : ObservableObject
 
     public string SaveButtonText => IsEditing ? "Update" : "Add";
 
-    public MainViewModel(WorkOrderDatabase database)
+    public MainViewModel(WorkOrderDatabase database, SyncService sync)
     {
         _database = database;
+        _sync = sync;
         EditStatus = "Open";
+    }
+
+    [ObservableProperty]
+    public partial string? SyncStatus { get; set; }
+
+    [RelayCommand]
+    private async Task SyncNowAsync()
+    {
+        SyncStatus = "Syncing...";
+        SyncStatus = await _sync.PushAsync();
+        await LoadAsync();
     }
 
     partial void OnSelectedOrderChanged(WorkOrder? value)

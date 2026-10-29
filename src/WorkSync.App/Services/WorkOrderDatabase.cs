@@ -42,13 +42,39 @@ public class WorkOrderDatabase
     public async Task<int> GetPendingCountAsync()
     {
         var db = await GetConnectionAsync();
-        return await db.Table<WorkOrder>().CountAsync(w => w.IsNew);
+        return await db.Table<WorkOrder>()
+    .CountAsync(w => w.IsNew || w.IsDirty);
     }
+
+    public async Task<List<WorkOrder>> GetPendingAsync()
+    {
+        var db = await GetConnectionAsync();
+        return await db.Table<WorkOrder>()
+            .Where(w => w.IsNew || w.IsDirty)
+            .ToListAsync();
+    }
+
+    public async Task MarkSyncedAsync(IEnumerable<string> ids)
+    {
+        var db = await GetConnectionAsync();
+        foreach (var id in ids)
+        {
+            var order = await db.FindAsync<WorkOrder>(id);
+            if (order is null)
+                continue;
+
+            order.IsNew = false;
+            order.IsDirty = false;
+            await db.UpdateAsync(order);
+        }
+    }
+
     private async Task SaveAsync(WorkOrder order)
     {
         var db = await GetConnectionAsync();
         order.LastModifiedUtc = DateTime.UtcNow;
         order.ModifiedBy = AppSettings.DeviceId;
+        order.IsDirty = true;
         await db.InsertOrReplaceAsync(order);
     }
 }

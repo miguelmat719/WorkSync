@@ -14,4 +14,5 @@ public class WorkOrder
     public string ModifiedBy { get; set; } = string.Empty;
     public bool IsDeleted { get; set; }
     public bool IsNew { get; set; } = true;
+    public bool IsDirty { get; set; } = true;
 }

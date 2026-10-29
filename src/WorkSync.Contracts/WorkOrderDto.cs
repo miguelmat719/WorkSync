@@ -10,4 +10,5 @@ public class WorkOrderDto
     public DateTime LastModifiedUtc { get; set; } = DateTime.UtcNow;
     public string ModifiedBy { get; set; } = string.Empty;
     public bool IsDeleted { get; set; }
+    public string Operation { get; set; } = "Update";
 }

@@ -24,6 +24,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<WorkOrderDatabase>();
 		builder.Services.AddTransient<MainViewModel>();
 		builder.Services.AddTransient<MainPage>();
+		builder.Services.AddSingleton<SyncService>();
 		return builder.Build();
 	}
 }
