@@ -94,4 +94,17 @@ Updated-device-tables-afterchange/Device-change-tracking-evidence: ![DeviceTable
 
 
 ##
-## Week 3 Progress Report - to be decided...
+## Week 3 Progress Report - implement push endpoint + sending pending changes and clearing on success
+
+Team:
+Dylan: updated README and helped with testing the changes
+Miguel: modified files to make sure the pending changes worked, also modified README
+Matthew: implemented push endpoint
+
+Specified progress made:
+- implemented push endpoint
+- tested the pending changes and it changing successfully on the app as well
+- re-opened the app to make sure it saved
+
+Screenshots:
+
