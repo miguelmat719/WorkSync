@@ -4,6 +4,10 @@ GET {{host}}/changes
 
 ###
 
+GET {{host}}/changes?since=2026-11-01T00:00:00Z
+
+###
+
 POST {{host}}/pushChanges
 Content-Type: application/json
 

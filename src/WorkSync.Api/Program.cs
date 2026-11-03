@@ -45,9 +45,12 @@ app.MapPost("/pushChanges", async (List<WorkOrderDto> changes, AppDbContext db) 
 
 app.MapGet("/changes", async (DateTime? since, AppDbContext db) =>
 {
-    var cutoff = since ?? DateTime.MinValue;
+    // Query-string dates bind as local time, so convert back to UTC before comparing.
+    var cutoff = since?.ToUniversalTime() ?? DateTime.MinValue;
+    var now = DateTime.UtcNow;
     var items = await db.WorkOrders
-        .Where(w => w.ServerUpdatedUtc > cutoff)
+        .Where(w => w.ServerUpdatedUtc > cutoff && w.ServerUpdatedUtc <= now)
+        .OrderBy(w => w.ServerUpdatedUtc)
         .Select(w => new WorkOrderDto
         {
             Id = w.Id,
@@ -55,13 +58,13 @@ app.MapGet("/changes", async (DateTime? since, AppDbContext db) =>
             Description = w.Description,
             Status = w.Status,
             AssignedTo = w.AssignedTo,
-            LastModifiedUtc = w.LastModifiedUtc,
+            LastModifiedUtc = DateTime.SpecifyKind(w.LastModifiedUtc, DateTimeKind.Utc),
             ModifiedBy = w.ModifiedBy,
             IsDeleted = w.IsDeleted
         })
         .ToListAsync();
 
-    return Results.Ok(items);
+    return Results.Ok(new PullResult(items, now));
 });
 
 app.Run();

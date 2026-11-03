@@ -21,7 +21,6 @@ WorkSync is an offline-capable work order app for field service teams. Technicia
 ##
 
 ## Running the Project
-
 The app can currently run on Android, Windows, or Mac Catalyst.
 
 To run the main project, run the following in your terminal:
@@ -52,9 +51,9 @@ To get the tunnel running, run the following in a terminal:
 ```
 devtunnel host worksync-miguel
 ```
+##
 
 ## WorkOrder Domain Entity
-
 | Field | Purpose |
 |---|---|
 | Id | Guid created on the device, avoids ID collisions offline |
@@ -62,8 +61,8 @@ devtunnel host worksync-miguel
 | LastModifiedUtc | Change tracking and conflict handling |
 | ModifiedBy | Device or user ID for push sync and audit |
 | IsDeleted | Tombstone flag for syncing deletes |
-
 ##
+
 ## Week 1 Progress Report - Planning and Setup
 Chose WorkOrder as the domain entity |
 Created the solution with Contracts, Api, and App projects |
@@ -71,10 +70,9 @@ Set up local SQLite in the MAUI app; work orders persist across restarts |
 Set up the API with EF Core and SQLite |
 Stubbed POST /pushChanges and GET /changes?since=timestamp |
 Hosted the API through a persistent Dev Tunnel |
-
 ##
-## Week 2 Progress Report - Local CRUD + changed tracking
 
+## Week 2 Progress Report - Local CRUD + changed tracking
 Team:
 - Dylan: helped with implementing crud operations, updating README
 - Miguel: worked on implementing crud operations
@@ -91,11 +89,9 @@ Device-ui-beforechange:![UI before](<docs/screenshots/Screenshot 2026-10-21 1607
 Device-ui-afterchange: ![UI after](<docs/screenshots/Screenshot 2026-10-21 161522.png>)
 Updated-device-tables-beforechange: ![DeviceTable before](<docs/screenshots/Screenshot 2026-10-21 161904.png>)
 Updated-device-tables-afterchange/Device-change-tracking-evidence: ![DeviceTable after](<docs/screenshots/Screenshot 2026-10-21 161909.png>)
-
-
 ##
-## Week 3 Progress Report - implement push endpoint + sending pending changes and clearing on success
 
+## Week 3 Progress Report - implement push endpoint + sending pending changes and clearing on success
 Team:
 Dylan: updated README and helped with testing the changes
 Miguel: modified files to make sure the pending changes worked, also modified README
@@ -121,3 +117,4 @@ Screenshots:
 
 - Database after processing an update
 <img width="1290" height="1032" alt="Screenshot 2026-10-28 202032" src="https://github.com/user-attachments/assets/25630773-0285-49d4-9560-f19e719a3ac4" />
+##
