@@ -7,6 +7,7 @@ public class SyncService
 {
     private readonly WorkOrderDatabase _database;
     private readonly HttpClient _http;
+    private const string LastPullKey = "LastPullUtc";
 
     public SyncService(WorkOrderDatabase database)
     {
@@ -42,6 +43,30 @@ public class SyncService
         catch (Exception ex)
         {
             return $"Push failed, changes kept: {ex.Message}";
+        }
+    }
+    public async Task<string> PullAsync()
+    {
+        var since = Preferences.Default.Get(LastPullKey, DateTime.MinValue);
+        var url = since == DateTime.MinValue
+            ? "/changes"
+            : $"/changes?since={Uri.EscapeDataString(since.ToString("o"))}";
+
+        try
+        {
+            var result = await _http.GetFromJsonAsync<PullResult>(url);
+            if (result is null)
+                return "Pull failed: empty response, will retry";
+
+            var applied = await _database.ApplyIncomingAsync(result.Changes);
+            Preferences.Default.Set(LastPullKey,
+                DateTime.SpecifyKind(result.ServerTime, DateTimeKind.Utc));
+
+            return $"Pulled {result.Changes.Count}, applied {applied}";
+        }
+        catch (Exception ex)
+        {
+            return $"Pull failed, will retry: {ex.Message}";
         }
     }
 

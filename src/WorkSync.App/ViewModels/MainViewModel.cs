@@ -53,7 +53,9 @@ public partial class MainViewModel : ObservableObject
     private async Task SyncNowAsync()
     {
         SyncStatus = "Syncing...";
-        SyncStatus = await _sync.PushAsync();
+        var push = await _sync.PushAsync();
+        var pull = await _sync.PullAsync();
+        SyncStatus = $"{push}. {pull}";
         await LoadAsync();
     }
 
