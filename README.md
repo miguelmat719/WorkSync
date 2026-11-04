@@ -117,4 +117,9 @@ Screenshots:
 
 - Database after processing an update
 <img width="1290" height="1032" alt="Screenshot 2026-10-28 202032" src="https://github.com/user-attachments/assets/25630773-0285-49d4-9560-f19e719a3ac4" />
-##
+
+## Week 4 Progress Report - implement pull endpoint, apply incoming changes and handling deletes
+Team:
+Matthew: implemented pull endpoint
+Dylan: Updated README and added incoming changes on my mac to test sync now button
+Miguel: updated code to some files to be able to test the handle deletes and helped with testing as well.
