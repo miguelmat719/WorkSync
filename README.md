@@ -123,3 +123,19 @@ Team:
 Matthew: implemented pull endpoint
 Dylan: Updated README and added incoming changes on my mac to test sync now button
 Miguel: updated code to some files to be able to test the handle deletes and helped with testing as well.
+
+Screenshots:
+- Server database before pull
+<img width="1920" height="1032" alt="Screenshot 2026-11-04 113424" src="https://github.com/user-attachments/assets/2c2fc93d-472e-41d9-a607-4956fb289746" />
+
+- Android before pull
+<img width="389" height="892" alt="Screenshot 2026-11-04 111100" src="https://github.com/user-attachments/assets/b24695f3-f3ae-4fdf-b144-605116eefd65" />
+
+- Android after pull
+<img width="389" height="892" alt="Screenshot 2026-11-04 113526" src="https://github.com/user-attachments/assets/da088851-9ca1-4c5b-b878-52c189932f67" />
+
+- Android from different device
+<img width="1025" height="763" alt="Screenshot_2026-11-04_at_11 26 06_AM" src="https://github.com/user-attachments/assets/cda27acb-cf6b-48af-865b-0a0662bd3691" />
+
+- Server database after download
+<img width="1920" height="1032" alt="Screenshot 2026-11-04 113510" src="https://github.com/user-attachments/assets/3be30fac-3036-4275-81e5-88620d0e6087" />
