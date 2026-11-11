@@ -145,3 +145,25 @@ Team:
 Matthew: added audit logging
 Dylan: updated README and tested the automatic syncing on my device for offline vs online to make sure it worked, and helped implement the chosen conflict strategy which is last captured on device is accepted.
 Miguel: modified files to implement conflict strategy and helped with testing as well.
+
+Screenshots:
+- Evidence of conflict strategy working
+<img width="375" height="861" alt="Screenshot 2026-11-11 164922" src="https://github.com/user-attachments/assets/6a72e051-090c-43f4-8f23-81d769c39a6e" />
+<img width="1026" height="772" alt="Screenshot_2026-11-11_at_4 50 04_PM" src="https://github.com/user-attachments/assets/5997dcb5-1751-46e1-a02f-724e84edabe9" />
+  :the two devices hold different edits of the same order.
+<img width="1920" height="1032" alt="Screenshot 2026-11-11 165137" src="https://github.com/user-attachments/assets/48582151-a93b-416f-a484-7354be7e9fba" />
+  :older edit gets rejected and replaced.
+<img width="1920" height="1032" alt="Screenshot 2026-11-11 165230" src="https://github.com/user-attachments/assets/6c703133-2904-4df1-84bd-a8df42571db5" />
+  :the server kept the newer edit.
+
+- Evidence of audit logging on device
+<img width="1920" height="1032" alt="Screenshot 2026-11-11 162715" src="https://github.com/user-attachments/assets/9d2db13b-099a-459f-aba4-fc010e425809" />
+
+- Evidence of audit logging synced to server
+<img width="1920" height="1032" alt="Screenshot 2026-11-11 163045" src="https://github.com/user-attachments/assets/01bc3ae4-ecac-415b-9d42-42247206a390" />
+
+- Evidence of automatic sync attempt both (online and offline)
+<img width="375" height="861" alt="Screenshot 2026-11-11 164133" src="https://github.com/user-attachments/assets/e135efbf-6290-473a-bb82-bf9a65053531" />
+<img width="375" height="861" alt="Screenshot 2026-11-11 164159" src="https://github.com/user-attachments/assets/70490ec3-3379-4ca7-b464-34de95bb99c0" />
+
+
