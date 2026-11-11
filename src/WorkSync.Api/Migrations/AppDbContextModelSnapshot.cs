@@ -15,12 +15,52 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261013182959_InitialCreate";
+    public override string LastMigrationId => "20261111211000_AddAuditEntries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0-rc.2.26504.105");
+
+        modelBuilder.Entity("WorkSync.Api.Data.AuditEntryEntity", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ChangedBy")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ChangesJson")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("DeviceEntryId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("ReceivedUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("TimestampUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("WorkOrderId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("AuditEntries");
+            });
 
         modelBuilder.Entity("WorkSync.Api.Data.WorkOrderEntity", b =>
             {

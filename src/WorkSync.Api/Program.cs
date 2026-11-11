@@ -67,4 +67,34 @@ app.MapGet("/changes", async (DateTime? since, AppDbContext db) =>
     return Results.Ok(new PullResult(items, now));
 });
 
+app.MapPost("/pushAudit", async (List<AuditEntryDto> entries, AppDbContext db) =>
+{
+    var now = DateTime.UtcNow;
+    var saved = 0;
+
+    foreach (var e in entries)
+    {
+        var exists = await db.AuditEntries.AnyAsync(a =>
+            a.ChangedBy == e.ChangedBy && a.DeviceEntryId == e.DeviceEntryId);
+        if (exists)
+            continue;
+
+        db.AuditEntries.Add(new AuditEntryEntity
+        {
+            DeviceEntryId = e.DeviceEntryId,
+            WorkOrderId = e.WorkOrderId,
+            Action = e.Action,
+            ChangedBy = e.ChangedBy,
+            TimestampUtc = e.TimestampUtc,
+            Source = e.Source,
+            ChangesJson = e.ChangesJson,
+            ReceivedUtc = now
+        });
+        saved++;
+    }
+
+    await db.SaveChangesAsync();
+    return Results.Ok(new { saved });
+});
+
 app.Run();

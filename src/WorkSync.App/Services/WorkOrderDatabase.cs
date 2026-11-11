@@ -71,6 +71,28 @@ public class WorkOrderDatabase
             await db.UpdateAsync(order);
         }
     }
+    public async Task<List<AuditEntry>> GetAuditAfterAsync(int lastId)
+    {
+        var db = await GetConnectionAsync();
+        return await db.Table<AuditEntry>()
+            .Where(a => a.Id > lastId)
+            .OrderBy(a => a.Id)
+            .ToListAsync();
+    }
+
+    public async Task LogConflictAsync(string workOrderId, string result)
+    {
+        var db = await GetConnectionAsync();
+        await db.InsertAsync(new AuditEntry
+        {
+            WorkOrderId = workOrderId,
+            Action = "Conflict",
+            ChangedBy = AppSettings.DeviceId,
+            TimestampUtc = DateTime.UtcNow,
+            Source = "Local",
+            ChangesJson = JsonSerializer.Serialize(new { Result = result })
+        });
+    }
     public async Task<int> ApplyIncomingAsync(IEnumerable<WorkOrderDto> changes)
     {
         var db = await GetConnectionAsync();

@@ -8,6 +8,7 @@ public class SyncService
     private readonly WorkOrderDatabase _database;
     private readonly HttpClient _http;
     private const string LastPullKey = "LastPullUtc";
+    private const string LastAuditIdKey = "LastAuditId";
 
     public SyncService(WorkOrderDatabase database)
     {
@@ -38,6 +39,8 @@ public class SyncService
                 return "Push failed: empty response, changes kept";
 
             await _database.MarkSyncedAsync(result.Applied);
+            foreach (var id in result.Rejected)
+                await _database.LogConflictAsync(id, "Push rejected: server copy captured later on another device");
             return $"Pushed {result.Applied.Count}, rejected {result.Rejected.Count}";
         }
         catch (Exception ex)
@@ -68,6 +71,53 @@ public class SyncService
         {
             return $"Pull failed, will retry: {ex.Message}";
         }
+    }
+
+    public async Task<string> PushAuditAsync()
+    {
+        var lastId = Preferences.Default.Get(LastAuditIdKey, 0);
+        var entries = await _database.GetAuditAfterAsync(lastId);
+        if (entries.Count == 0)
+            return "Audit up to date";
+
+        // Pulled entries already exist on the server from the device that made them.
+        var payload = entries
+            .Where(a => a.Source == "Local")
+            .Select(a => new AuditEntryDto
+            {
+                DeviceEntryId = a.Id,
+                WorkOrderId = a.WorkOrderId,
+                Action = a.Action,
+                ChangedBy = a.ChangedBy,
+                TimestampUtc = DateTime.SpecifyKind(a.TimestampUtc, DateTimeKind.Utc),
+                Source = a.Source,
+                ChangesJson = a.ChangesJson
+            })
+            .ToList();
+
+        try
+        {
+            if (payload.Count > 0)
+            {
+                var response = await _http.PostAsJsonAsync("/pushAudit", payload);
+                response.EnsureSuccessStatusCode();
+            }
+
+            Preferences.Default.Set(LastAuditIdKey, entries.Max(a => a.Id));
+            return $"Audit sent {payload.Count}";
+        }
+        catch (Exception ex)
+        {
+            return $"Audit push failed, will retry: {ex.Message}";
+        }
+    }
+
+    public async Task<string> SyncAllAsync()
+    {
+        var push = await PushAsync();
+        var audit = await PushAuditAsync();
+        var pull = await PullAsync();
+        return $"{push}. {audit}. {pull}";
     }
 
     private static WorkOrderDto ToDto(WorkOrder w) => new()
