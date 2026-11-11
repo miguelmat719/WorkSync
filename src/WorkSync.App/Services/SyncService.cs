@@ -7,6 +7,7 @@ public class SyncService
 {
     private readonly WorkOrderDatabase _database;
     private readonly HttpClient _http;
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private const string LastPullKey = "LastPullUtc";
     private const string LastAuditIdKey = "LastAuditId";
 
@@ -114,10 +115,26 @@ public class SyncService
 
     public async Task<string> SyncAllAsync()
     {
-        var push = await PushAsync();
-        var audit = await PushAuditAsync();
-        var pull = await PullAsync();
-        return $"{push}. {audit}. {pull}";
+        if (!await _gate.WaitAsync(0))
+            return "Sync already running";
+
+        try
+        {
+            if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+            {
+                var waiting = await _database.GetPendingCountAsync();
+                return $"Offline, sync skipped. {waiting} changes waiting";
+            }
+
+            var push = await PushAsync();
+            var audit = await PushAuditAsync();
+            var pull = await PullAsync();
+            return $"{push}. {audit}. {pull}";
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private static WorkOrderDto ToDto(WorkOrder w) => new()

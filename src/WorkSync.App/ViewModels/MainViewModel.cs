@@ -44,6 +44,20 @@ public partial class MainViewModel : ObservableObject
         _database = database;
         _sync = sync;
         EditStatus = "Open";
+        Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
+    }
+
+    private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
+    {
+        MainThread.BeginInvokeOnMainThread(async () => await AutoSyncAsync("connection changed"));
+    }
+
+    public async Task AutoSyncAsync(string reason)
+    {
+        SyncStatus = $"Auto sync ({reason})...";
+        var result = await _sync.SyncAllAsync();
+        SyncStatus = $"Auto sync ({reason}) at {DateTime.Now:h:mm:ss tt}: {result}";
+        await LoadAsync();
     }
 
     [ObservableProperty]
