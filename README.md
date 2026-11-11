@@ -139,3 +139,9 @@ Screenshots:
 
 - Server database after download
 <img width="1920" height="1032" alt="Screenshot 2026-11-04 113510" src="https://github.com/user-attachments/assets/3be30fac-3036-4275-81e5-88620d0e6087" />
+
+## Week 5 Progress Report - implement chosen conflict strategy, add audit logging and add sync button and automatic sync
+Team:
+Matthew: added audit logging
+Dylan: updated README and tested the automatic syncing on my device for offline vs online to make sure it worked, and helped implement the chosen conflict strategy which is last captured on device is accepted.
+Miguel: modified files to implement conflict strategy and helped with testing as well.
