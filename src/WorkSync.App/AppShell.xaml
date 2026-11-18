@@ -1,7 +1,10 @@
-<Shell
+﻿<Shell
     x:Class="WorkSync.App.AppShell"
     xmlns:local="clr-namespace:WorkSync.App"
-    Title="WorkSync.App">
+    Title="WorkSync"
+    Shell.BackgroundColor="{StaticResource BrandOrange}"
+    Shell.TitleColor="{StaticResource Black}"
+    Shell.ForegroundColor="{StaticResource Black}">
 
     <ShellContent
         Title="Home"

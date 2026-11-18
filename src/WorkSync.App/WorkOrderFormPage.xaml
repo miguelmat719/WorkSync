@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:WorkSync.App.ViewModels"
+    x:Class="WorkSync.App.WorkOrderFormPage"
+    x:DataType="vm:MainViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource PageBackground}"
+    Title="{Binding FormTitle}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Orange header: Back and Clear -->
+        <Grid Style="{StaticResource AppHeaderBar}" ColumnDefinitions="Auto,*,Auto">
+            <Button Text="‹  Back"
+                MinimumWidthRequest="88"
+                Command="{Binding BackCommand}"
+                Style="{StaticResource HeaderChipButton}" />
+            <Button Grid.Column="2"
+                Text="Clear"
+                Command="{Binding ClearCommand}"
+                Style="{StaticResource HeaderChipButton}" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,24,20,20" Spacing="20">
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding FormTitle}" Style="{StaticResource PageTitle}" />
+                    <Label Text="{Binding FormSubtitle}" Style="{StaticResource PageSubtitle}" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource FormCard}">
+                    <VerticalStackLayout Spacing="20">
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Title" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBox}">
+                                <Entry Placeholder="e.g. Replace lobby light fixtures"
+                                    Text="{Binding EditTitle}"
+                                    Style="{StaticResource InputEntry}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Description" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBox}" HeightRequest="112" Padding="8,6">
+                                <Editor Placeholder="Add details about the work needed…"
+                                    Text="{Binding EditDescription}"
+                                    Style="{StaticResource InputEditor}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Assigned to" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBox}">
+                                <Entry Placeholder="Enter a name"
+                                    Text="{Binding EditAssignedTo}"
+                                    Style="{StaticResource InputEntry}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="7">
+                            <Label Text="Status" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBox}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Picker Grid.ColumnSpan="2"
+                                        Title="Status"
+                                        ItemsSource="{Binding Statuses}"
+                                        SelectedItem="{Binding EditStatus}"
+                                        Style="{StaticResource InputPicker}" />
+                                    <Image Grid.Column="1"
+                                        Source="icon_chevron_down.png"
+                                        WidthRequest="16"
+                                        HeightRequest="16"
+                                        VerticalOptions="Center"
+                                        InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Save -->
+        <Grid Grid.Row="2" Style="{StaticResource BottomActionBar}">
+            <Button Text="{Binding SaveButtonText}"
+                ImageSource="icon_add.png"
+                Command="{Binding SaveCommand}"
+                Style="{StaticResource PrimaryButton}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsEditing}" Value="True">
+                        <Setter Property="ImageSource" Value="{x:Null}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+    </Grid>
+</ContentPage>

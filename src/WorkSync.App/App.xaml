@@ -1,5 +1,6 @@
 ﻿<Application xmlns:local="clr-namespace:WorkSync.App"
-             x:Class="WorkSync.App.App">
+             x:Class="WorkSync.App.App"
+             UserAppTheme="Light">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

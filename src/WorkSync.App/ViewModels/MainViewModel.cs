@@ -30,14 +30,19 @@ public partial class MainViewModel : ObservableObject
     public partial string? EditStatus { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SaveButtonText))]
-    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyPropertyChangedFor(nameof(SaveButtonText), nameof(FormTitle), nameof(FormSubtitle))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand), nameof(EditSelectedCommand))]
     public partial bool IsEditing { get; set; }
 
     [ObservableProperty]
     public partial int PendingCount { get; set; }
 
-    public string SaveButtonText => IsEditing ? "Update" : "Add";
+    public string SaveButtonText => IsEditing ? "Update work order" : "Add work order";
+    public string FormTitle => IsEditing ? "Edit work order" : "New work order";
+    public string FormSubtitle => IsEditing ? "Change the details, then save." : "Add the details, then assign the job.";
+
+    private const string FormRoute = "WorkOrderForm";
+    private bool _reselecting;
 
     public MainViewModel(WorkOrderDatabase database, SyncService sync)
     {
@@ -73,23 +78,67 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnSelectedOrderChanged(WorkOrder? value)
     {
-        if (value is null)
+        if (value is null || _reselecting)
             return;
 
-        EditTitle = value.Title;
-        EditDescription = value.Description;
-        EditAssignedTo = value.AssignedTo;
-        EditStatus = value.Status;
+        LoadFields(value);
         IsEditing = true;
     }
+
+    private void LoadFields(WorkOrder order)
+    {
+        EditTitle = order.Title;
+        EditDescription = order.Description;
+        EditAssignedTo = order.AssignedTo;
+        EditStatus = order.Status;
+    }
+
+    [RelayCommand]
+    private async Task NewOrderAsync()
+    {
+        ClearForm();
+        await Shell.Current.GoToAsync(FormRoute);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private async Task EditSelectedAsync()
+    {
+        if (SelectedOrder is null)
+            return;
+
+        // Reload in case an earlier edit was abandoned with Back.
+        LoadFields(SelectedOrder);
+        await Shell.Current.GoToAsync(FormRoute);
+    }
+
+    [RelayCommand]
+    private async Task BackAsync() => await Shell.Current.GoToAsync("..");
 
     [RelayCommand]
     private async Task LoadAsync()
     {
+        var selectedId = IsEditing ? SelectedOrder?.Id : null;
         var items = await _database.GetActiveAsync();
         WorkOrders.Clear();
         foreach (var item in items)
             WorkOrders.Add(item);
+
+        // Keep the selection on the reloaded copy of the same order so the card stays checked.
+        if (selectedId is not null)
+        {
+            var match = WorkOrders.FirstOrDefault(w => w.Id == selectedId);
+            if (match is null)
+            {
+                ClearForm();
+            }
+            else
+            {
+                // Don't reload the fields: an auto sync can run while the form is open.
+                _reselecting = true;
+                SelectedOrder = match;
+                _reselecting = false;
+            }
+        }
 
         PendingCount = await _database.GetPendingCountAsync();
     }
@@ -122,6 +171,7 @@ public partial class MainViewModel : ObservableObject
 
         ClearForm();
         await LoadAsync();
+        await Shell.Current.GoToAsync("..");
     }
 
     [RelayCommand(CanExecute = nameof(CanDelete))]
@@ -137,16 +187,22 @@ public partial class MainViewModel : ObservableObject
 
     private bool CanDelete() => IsEditing;
 
+    // Clears the form fields; when editing, the order stays selected so Save still updates it.
     [RelayCommand]
-    private void Clear() => ClearForm();
+    private void Clear() => ClearFields();
 
-    private void ClearForm()
+    private void ClearFields()
     {
-        SelectedOrder = null;
         EditTitle = string.Empty;
         EditDescription = string.Empty;
         EditAssignedTo = string.Empty;
         EditStatus = "Open";
+    }
+
+    private void ClearForm()
+    {
+        SelectedOrder = null;
+        ClearFields();
         IsEditing = false;
     }
 }
