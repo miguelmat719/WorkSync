@@ -15,4 +15,11 @@ public class WorkOrder
     public bool IsDeleted { get; set; }
     public bool IsNew { get; set; } = true;
     public bool IsDirty { get; set; } = true;
+
+    // Display only, not stored in SQLite.
+    [Ignore]
+    public string Reference => $"WO-{Id[..Math.Min(6, Id.Length)].ToUpperInvariant()}";
+
+    [Ignore]
+    public string AssigneeDisplay => string.IsNullOrWhiteSpace(AssignedTo) ? "Unassigned" : AssignedTo;
 }

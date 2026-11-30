@@ -2,12 +2,35 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
+    <Color x:Key="Primary">#FDAC23</Color>
+    <Color x:Key="PrimaryDark">#FDAC23</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>
     <Color x:Key="Secondary">#DFD8F7</Color>
     <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="Tertiary">#FA9632</Color>
+
+    <!-- WorkSync palette (from the Figma design) -->
+    <Color x:Key="BrandOrange">#FA9632</Color>
+    <Color x:Key="ActionOrange">#F69325</Color>
+    <Color x:Key="PageBackground">#F5F6F8</Color>
+    <Color x:Key="HeaderChip">#E6FFFFFF</Color>
+    <Color x:Key="Ink">#19232D</Color>
+    <Color x:Key="InkStrong">#34424F</Color>
+    <Color x:Key="InkMuted">#64707D</Color>
+    <Color x:Key="InkDisabled">#808A94</Color>
+    <Color x:Key="DisabledButton">#E7EBEF</Color>
+    <Color x:Key="DisabledButtonText">#808A94</Color>
+    <Color x:Key="Placeholder">#78838F</Color>
+    <Color x:Key="CardBorder">#E2E6EB</Color>
+    <Color x:Key="FormCardBorder">#E5E8EC</Color>
+    <Color x:Key="InputBorder">#DDE2E7</Color>
+    <Color x:Key="CheckboxBorder">#B8C1CA</Color>
+    <Color x:Key="PendingBackground">#FFF3E2</Color>
+    <Color x:Key="PendingText">#87470B</Color>
+    <Color x:Key="BadgeBackground">#E7EBEF</Color>
+    <Color x:Key="BadgeTextColor">#53606E</Color>
+    <Color x:Key="StatusOpenBackground">#EAF4EF</Color>
+    <Color x:Key="StatusOpenText">#286344</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>
@@ -26,6 +49,7 @@
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
+    <SolidColorBrush x:Key="BrandOrangeBrush" Color="{StaticResource BrandOrange}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
     <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
     <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>

@@ -3,6 +3,18 @@
 WorkSync is an offline-capable work order app for field service teams. Technicians create and update work orders without a connection. The app stores changes locally in SQLite and syncs them with a central server when a connection returns.
 ##
 
+## Features
+- Create, edit, and delete work orders (title, description, assignee, and status: Open, In Progress, Completed) while offline
+- Local storage in SQLite, so work orders persist across app restarts
+- Change tracking with a pending changes counter for edits that have not synced yet
+- Push sync of local changes and pull sync of changes made on other devices
+- Deletes sync as tombstones (`IsDeleted`) instead of disappearing silently
+- Last-write-wins conflict handling based on `LastModifiedUtc`, with rejected pushes logged
+- Audit trail of every create, update, and delete, synced to the server
+- Automatic sync on app start and whenever the network connection changes, plus a manual Sync Now button
+- Sync is skipped while offline and retried later, so no changes are lost
+##
+
 ## Team
 - Miguel Valle
 - Dylan Lopez
@@ -10,7 +22,47 @@ WorkSync is an offline-capable work order app for field service teams. Technicia
 ##
 
 ## Architecture
+WorkSync has three projects: a .NET MAUI mobile app, an ASP.NET Core API, and a shared contracts library that both use for the data sent over the network.
 
+```mermaid
+flowchart LR
+    subgraph Device["Mobile device (WorkSync.App)"]
+        UI["MainPage / WorkOrderFormPage"] --> VM["MainViewModel"]
+        VM --> DB[("SQLite<br/>worksync.db3")]
+        VM --> Sync["SyncService"]
+        Sync --> DB
+    end
+    Sync <-->|"HTTPS (JSON DTOs from WorkSync.Contracts)"| Tunnel["Microsoft Dev Tunnel"]
+    Tunnel <--> API["WorkSync.Api<br/>ASP.NET Core minimal API"]
+    API --> SDB[("SQLite via EF Core<br/>worksync-server.db")]
+```
+
+- **WorkSync.App**: MVVM app. Every change is saved to the local SQLite database first and marked as pending (`IsDirty`). `SyncService` sends pending changes to the server and pulls changes from other devices.
+- **WorkSync.Api**: Minimal API that stores the shared copy of every work order and audit entry in SQLite through EF Core. It decides conflicts and stamps each accepted change with `ServerUpdatedUtc` so devices can ask for "everything since my last pull".
+- **WorkSync.Contracts**: Shared DTOs (`WorkOrderDto`, `AuditEntryDto`, `PushResult`, `PullResult`), so the app and API always agree on the data format.
+- **Dev Tunnel**: Exposes the locally running API over a public HTTPS URL so physical devices and emulators on other machines can reach it.
+##
+
+## Project Structure
+```
+WorkSync/
+├── WorkSync.slnx                 Solution file
+├── global.json                   Pins the .NET SDK version
+├── docs/screenshots/             Progress report screenshots
+└── src/
+    ├── WorkSync.App/             .NET MAUI client
+    │   ├── Models/               WorkOrder and AuditEntry (SQLite tables)
+    │   ├── ViewModels/           MainViewModel (CRUD, sync commands, auto sync)
+    │   ├── Services/             WorkOrderDatabase, SyncService, AppSettings
+    │   ├── Resources/            Styles, colors, images, and fonts
+    │   ├── MainPage.xaml         Work order list, pending changes, and Sync Now
+    │   └── WorkOrderFormPage.xaml  Create and edit form
+    ├── WorkSync.Api/             ASP.NET Core minimal API
+    │   ├── Program.cs            Endpoints
+    │   ├── Data/                 EF Core DbContext and entities
+    │   └── Migrations/           EF Core migrations
+    └── WorkSync.Contracts/       Shared DTOs
+```
 ##
 
 ## Tech Stack
@@ -20,6 +72,19 @@ WorkSync is an offline-capable work order app for field service teams. Technicia
 - Networking: Microsoft Dev Tunnels
 ##
 
+## Prerequisites
+- .NET SDK 11 (preview). The exact version is pinned in `global.json`.
+- The .NET MAUI workload: `dotnet workload install maui`
+- For Android: the Android SDK and an emulator or a physical device
+- The Microsoft Dev Tunnels CLI (`devtunnel`), signed in with `devtunnel user login`
+##
+
+## Configuration
+The app reads the API address from `ApiBaseUrl` in `src/WorkSync.App/Services/AppSettings.cs`. It points at the team's Dev Tunnel. If you host your own tunnel, replace it with your tunnel's URL for port 5050.
+
+The API stores its data in `worksync-server.db`, created in the folder you run the API from. The app stores its data in `worksync.db3` in the device's app data folder.
+##
+
 ## Running the Project
 The app can currently run on Android, Windows, or Mac Catalyst.
 
@@ -27,6 +92,16 @@ To run the main project, run the following in your terminal:
 
 ```
 dotnet run --project src/WorkSync.App
+```
+
+The app project builds for several platforms, so you may need to choose one with `-f`, for example:
+
+```
+dotnet run --project src/WorkSync.App -f net11.0-android
+```
+
+```
+dotnet run --project src/WorkSync.App -f net11.0-windows10.0.19041.0
 ```
 
 To open an android emulator to view the app, run the following in your terminal:
@@ -61,6 +136,41 @@ devtunnel host worksync-miguel
 | LastModifiedUtc | Change tracking and conflict handling |
 | ModifiedBy | Device or user ID for push sync and audit |
 | IsDeleted | Tombstone flag for syncing deletes |
+
+The app also keeps two local-only flags: `IsNew` (never synced) and `IsDirty` (has changes waiting to push).
+##
+
+## AuditEntry
+Every create, update, and delete writes an audit entry on the device. Entries are pushed to the server during sync.
+
+| Field | Purpose |
+|---|---|
+| WorkOrderId | The work order that changed |
+| Action | Create, Update, Delete, or Conflict (a push the server rejected) |
+| ChangedBy | Device ID that made the change |
+| TimestampUtc | When the change happened |
+| Source | Local (made on this device) or Pull (received during sync) |
+| ChangesJson | Changed fields with their before and after values |
+##
+
+## API Endpoints
+| Method | Route | Description |
+|---|---|---|
+| GET | `/` | Health check. Returns "WorkSync API running" |
+| POST | `/pushChanges` | Accepts a list of `WorkOrderDto`. Returns a `PushResult` listing applied and rejected IDs and the server time |
+| GET | `/changes?since={timestamp}` | Returns a `PullResult` with every work order changed on the server after `since` (or all of them if `since` is left out) |
+| POST | `/pushAudit` | Accepts a list of `AuditEntryDto`. Duplicate entries are ignored. Returns the number saved |
+
+`src/WorkSync.Api/WorkSync.Api.http` can be used to send test requests from Visual Studio or VS Code.
+##
+
+## Sync and Conflict Strategy
+A sync runs in this order: push pending work orders, push new audit entries, then pull changes from the server. It runs automatically when the app starts and when the network connection changes, and manually with the Sync Now button. If the device is offline, the sync is skipped and the pending changes stay queued.
+
+Conflicts are resolved with **last write wins**, based on when the change was captured on the device (`LastModifiedUtc`):
+- If the server's copy is newer than the pushed change, the server rejects it. The app logs the rejection in the audit trail, and the newer server copy replaces the local one on the next pull.
+- Otherwise the server accepts the change and stamps it with `ServerUpdatedUtc`, so other devices receive it on their next pull.
+- When pulling, the app applies the same rule: a pending local edit that is newer than the incoming copy is kept and pushed on the next sync.
 ##
 
 ## Week 1 Progress Report - Planning and Setup
@@ -166,4 +276,31 @@ Screenshots:
 <img width="375" height="861" alt="Screenshot 2026-11-11 164133" src="https://github.com/user-attachments/assets/e135efbf-6290-473a-bb82-bf9a65053531" />
 <img width="375" height="861" alt="Screenshot 2026-11-11 164159" src="https://github.com/user-attachments/assets/70490ec3-3379-4ca7-b464-34de95bb99c0" />
 
+## Week 6 Progress Report - restyle the UI and add a separate page for creating work orders
+Team:
+Matthew: helped with restyling the UI
+Dylan: helped with restyling the UI
+Miguel: helped with restyling the UI
 
+Specified progress made:
+- restyled the app with the WorkSync logo, an orange header bar, and new colors and styles in Colors.xaml and Styles.xaml
+- moved creating and editing work orders to a separate page (WorkOrderFormPage) with Back and Clear buttons
+- redesigned the work order list as cards that show the order number, status, title, description, and assignee
+- moved Sync Now into the header and added a pending changes banner that shows when changes are waiting to sync
+- tested by adding new work orders, selecting one, and editing it to make sure everything still worked after the restyle
+
+Screenshots:
+- Home screen with no work orders
+<img width="390" height="867" alt="week6-main-empty" src="docs/screenshots/week6-main-empty.png" />
+
+- New work order page
+<img width="390" height="867" alt="week6-new-work-order" src="docs/screenshots/week6-new-work-order.png" />
+
+- Work order list with pending changes waiting to sync
+<img width="390" height="867" alt="week6-work-order-list" src="docs/screenshots/week6-work-order-list.png" />
+
+- Selected work order ready to edit or delete
+<img width="390" height="867" alt="week6-selected-order" src="docs/screenshots/week6-selected-order.png" />
+
+- Edit work order page
+<img width="390" height="867" alt="week6-edit-work-order" src="docs/screenshots/week6-edit-work-order.png" />

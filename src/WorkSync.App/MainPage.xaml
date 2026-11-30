@@ -5,50 +5,205 @@
     xmlns:models="clr-namespace:WorkSync.App.Models"
     x:Class="WorkSync.App.MainPage"
     x:DataType="vm:MainViewModel"
-    Title="Work Orders">
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource PageBackground}"
+    Title="Work orders">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+    <Grid RowDefinitions="Auto,*,Auto">
 
-        <VerticalStackLayout Spacing="8">
-            <Entry Placeholder="Title" Text="{Binding EditTitle}" />
-            <Entry Placeholder="Description" Text="{Binding EditDescription}" />
-            <Entry Placeholder="Assigned to" Text="{Binding EditAssignedTo}" />
-            <Picker Title="Status"
-                ItemsSource="{Binding Statuses}"
-                SelectedItem="{Binding EditStatus}" />
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                <Button Text="{Binding SaveButtonText}"
-                    Command="{Binding SaveCommand}" />
-                <Button Grid.Column="1"
-                    Text="Delete"
-                    Command="{Binding DeleteCommand}" />
-                <Button Grid.Column="2"
-                    Text="Clear"
-                    Command="{Binding ClearCommand}" />
-            </Grid>
-            <Button Text="Sync Now"
-                    Command="{Binding SyncNowCommand}" />
-        </VerticalStackLayout>
+        <!-- Orange header: logo on the left, Sync now on the right -->
+        <Grid Style="{StaticResource AppHeaderBar}" ColumnDefinitions="*,Auto">
+            <Image Source="worksync_logo.png"
+                WidthRequest="145"
+                HeightRequest="29"
+                Aspect="AspectFit"
+                HorizontalOptions="Start"
+                VerticalOptions="Center"
+                SemanticProperties.Description="WorkSync" />
+            <Button Grid.Column="1"
+                Text="Sync Now"
+                Command="{Binding SyncNowCommand}"
+                Style="{StaticResource HeaderChipButton}" />
+        </Grid>
 
-        <VerticalStackLayout Grid.Row="1" Spacing="4">
-            <Label Text="{Binding PendingCount, StringFormat='Pending changes: {0}'}"
-                FontAttributes="Bold" />
-            <Label Text="{Binding SyncStatus}" FontSize="13" />
-        </VerticalStackLayout>
-
-        <CollectionView Grid.Row="2"
+        <CollectionView Grid.Row="1"
+            Margin="20,0"
             ItemsSource="{Binding WorkOrders}"
             SelectionMode="Single"
             SelectedItem="{Binding SelectedOrder}">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="0,20,0,12" Spacing="0">
+                    <Label Text="Work orders" Style="{StaticResource PageTitle}" />
+                    <Label Text="Keep every job moving forward." Style="{StaticResource PageSubtitle}" Margin="0,8,0,8" />
+
+                    <!-- Pending sync notice -->
+                    <Border Style="{StaticResource PendingNotice}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Image Source="pending_dot.png" WidthRequest="6" HeightRequest="6" VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                Text="{Binding PendingCount, StringFormat='{0} pending changes'}"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="12"
+                                TextColor="{StaticResource PendingText}"
+                                VerticalOptions="Center" />
+                            <Label Grid.Column="2"
+                                Text="Waiting to sync"
+                                FontSize="11"
+                                TextColor="{StaticResource PendingText}"
+                                VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding PendingCount}" Value="0">
+                                        <Setter Property="Text" Value="All synced" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+
+                    <!-- Last sync result -->
+                    <Label Text="{Binding SyncStatus}" Style="{StaticResource SmallText}" Margin="2,6,0,0" />
+
+                    <!-- Heading with count, Edit and Delete -->
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8" Margin="0,18,0,0">
+                        <Label Text="Your work orders" Style="{StaticResource SectionTitle}" />
+                        <Border Grid.Column="1" Style="{StaticResource Badge}">
+                            <Label Text="{Binding WorkOrders.Count}" Style="{StaticResource BadgeText}" />
+                        </Border>
+                        <Button Grid.Column="3"
+                            Text="Edit"
+                            Command="{Binding EditSelectedCommand}"
+                            Style="{StaticResource TextActionButton}" />
+                        <Button Grid.Column="4"
+                            Text="Delete"
+                            Command="{Binding DeleteCommand}"
+                            Style="{StaticResource TextActionButton}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Label Text="No work orders yet. Tap New work order to add one."
+                    Style="{StaticResource SmallText}"
+                    HorizontalTextAlignment="Center"
+                    Margin="0,24" />
+            </CollectionView.EmptyView>
+
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:WorkOrder">
-                    <VerticalStackLayout Padding="0,8">
-                        <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
-                        <Label Text="{Binding Status}" FontSize="13" />
-                        <Label Text="{Binding AssignedTo}" FontSize="13" />
-                    </VerticalStackLayout>
+                    <Grid>
+                        <!-- Selected order: orange outline and a checked box -->
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="Transparent" />
+                                        <Setter TargetName="Card" Property="Border.Stroke" Value="{StaticResource ActionOrange}" />
+                                        <Setter TargetName="Card" Property="Border.StrokeThickness" Value="2" />
+                                        <Setter TargetName="Box" Property="Border.BackgroundColor" Value="{StaticResource ActionOrange}" />
+                                        <Setter TargetName="Box" Property="Border.Stroke" Value="{StaticResource ActionOrange}" />
+                                        <Setter TargetName="Check" Property="Label.IsVisible" Value="True" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border x:Name="Card" Style="{StaticResource WorkOrderCard}">
+                            <VerticalStackLayout Spacing="8">
+                                <!-- Selection box, reference and status -->
+                                <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10" Margin="1,1,1,0">
+                                    <Grid WidthRequest="44" HeightRequest="44">
+                                        <Border x:Name="Box" Style="{StaticResource SelectBox}">
+                                            <Label x:Name="Check"
+                                                Text="✓"
+                                                IsVisible="False"
+                                                FontSize="13"
+                                                FontAttributes="Bold"
+                                                TextColor="{StaticResource White}"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                    <Label Grid.Column="1"
+                                        Text="{Binding Reference}"
+                                        FontFamily="OpenSansSemibold"
+                                        FontSize="12"
+                                        TextColor="{StaticResource InkMuted}"
+                                        VerticalOptions="Center" />
+                                    <Border Grid.Column="2"
+                                        Style="{StaticResource Badge}"
+                                        Padding="8,3"
+                                        BackgroundColor="{StaticResource StatusOpenBackground}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="In Progress">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PendingBackground}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Completed">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource BadgeBackground}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Status}"
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="12"
+                                            TextColor="{StaticResource StatusOpenText}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="In Progress">
+                                                    <Setter Property="TextColor" Value="{StaticResource PendingText}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Completed">
+                                                    <Setter Property="TextColor" Value="{StaticResource BadgeTextColor}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Job details -->
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Description}" Style="{StaticResource PageSubtitle}" />
+                                </VerticalStackLayout>
+
+                                <!-- Assignee -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Assigned to" Style="{StaticResource SmallText}" />
+                                    <Label Grid.Column="1"
+                                        Text="{Binding AssigneeDisplay}"
+                                        FontFamily="OpenSansSemibold"
+                                        FontSize="12"
+                                        TextColor="{StaticResource InkStrong}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <Label Text="Select an order to edit or delete."
+                    Style="{StaticResource SmallText}"
+                    HorizontalTextAlignment="Center"
+                    Margin="0,18,0,16">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding WorkOrders.Count}" Value="0">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </CollectionView.Footer>
         </CollectionView>
+
+        <!-- Primary action -->
+        <Grid Grid.Row="2" Style="{StaticResource BottomActionBar}">
+            <Button Text="New work order"
+                ImageSource="icon_add.png"
+                Command="{Binding NewOrderCommand}"
+                Style="{StaticResource PrimaryButton}" />
+        </Grid>
     </Grid>
 </ContentPage>
